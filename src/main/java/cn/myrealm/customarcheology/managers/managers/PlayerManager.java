@@ -102,4 +102,13 @@ public class PlayerManager extends BaseManager {
     public void cancelBlock(ArcheologyInstance block) {
         playerBlockMap.entrySet().removeIf(entry -> entry.getValue() == block);
     }
+
+    public Player getBrushingPlayer(ArcheologyInstance block) {
+        for (var entry : playerBlockMap.entrySet()) {
+            if (entry.getValue() == block) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
 }

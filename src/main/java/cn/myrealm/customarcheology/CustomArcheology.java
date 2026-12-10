@@ -38,14 +38,6 @@ public final class CustomArcheology extends JavaPlugin {
 
     private boolean craftEngineAvailable;
 
-    public BlockMode getBlockMode() {
-        return blockMode;
-    }
-
-    public boolean isCraftEngineAvailable() {
-        return craftEngineAvailable;
-    }
-
     @Override
     public void onLoad() {
         plugin = this;
@@ -302,5 +294,13 @@ public final class CustomArcheology extends JavaPlugin {
         } else {
             return EntityType.DROPPED_ITEM;
         }
+    }
+
+    public BlockMode getBlockMode() {
+        return blockMode;
+    }
+
+    public boolean isCraftEngineAvailable() {
+        return craftEngineAvailable;
     }
 }

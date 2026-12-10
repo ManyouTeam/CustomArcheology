@@ -1,6 +1,7 @@
 package cn.myrealm.customarcheology.mechanics.cores;
 
 import cn.myrealm.customarcheology.CustomArcheology;
+import cn.myrealm.customarcheology.api.ArcheologyExcavateEvent;
 import cn.myrealm.customarcheology.enums.Config;
 import cn.myrealm.customarcheology.enums.NamespacedKeys;
 import cn.myrealm.customarcheology.managers.managers.BlockManager;
@@ -13,6 +14,7 @@ import cn.myrealm.customarcheology.utils.PacketUtil;
 import com.github.retrooper.packetevents.util.Quaternion4f;
 import com.github.retrooper.packetevents.util.Vector3f;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
@@ -22,7 +24,10 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Shared brushing lifecycle; subclasses own the world block and its appearance. */
@@ -226,6 +231,17 @@ public abstract class ArcheologyInstance {
                                     new ItemStackTagType());
             if (actual != null) {
                 drop = actual;
+            }
+        }
+        Player player = PlayerManager.getInstance().getBrushingPlayer(this);
+        if (player != null) {
+            drop = drop.clone();
+            ArcheologyExcavateEvent event = new ArcheologyExcavateEvent(player, location, blockName, drop);
+            Bukkit.getPluginManager().callEvent(event);
+            if (event.isCancelled()) {
+                pause();
+                PlayerManager.getInstance().cancelBlock(this);
+                return;
             }
         }
         consumeDurability();

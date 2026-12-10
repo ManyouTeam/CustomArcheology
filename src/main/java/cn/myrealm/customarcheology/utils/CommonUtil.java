@@ -171,6 +171,42 @@ public class CommonUtil {
         return text;
     }
 
+    public static int getPackFormat() {
+        if (CustomArcheology.yearVersion >= 26) {
+            if (CustomArcheology.yearVersion > 26 || CustomArcheology.majorVersion >= 3) return 97;
+            if (CustomArcheology.majorVersion >= 2) return 88;
+            return 84;
+        }
+        if (getMinorVersion(21, 11)) return 75;
+        if (getMinorVersion(21, 9)) return 69;
+        if (getMinorVersion(21, 8)) return 64;
+        if (getMinorVersion(21, 7)) return 63;
+        if (getMinorVersion(21, 6)) return 61;
+        if (getMinorVersion(21, 5)) return 55;
+        if (getMinorVersion(21, 4)) return 46;
+        if (getMinorVersion(21, 3)) return 42;
+        if (getMinorVersion(21, 2)) return 35;
+        if (getMinorVersion(21, 1)) return 34;
+        if (getMinorVersion(21, 0)) return 33;
+        if (getMinorVersion(20, 6)) return 32;
+        if (getMinorVersion(20, 5)) return 31;
+        if (getMinorVersion(20, 3)) return 20;
+        if (getMinorVersion(20, 2)) return 17;
+        if (getMinorVersion(20, 1)) return 15;
+        if (getMinorVersion(19, 4)) return 13;
+        if (getMinorVersion(19, 3)) return 12;
+        if (getMinorVersion(19, 2)) return 9;
+        if (getMinorVersion(18, 2)) return 8;
+        if (getMinorVersion(18, 0)) return 7;
+        if (getMinorVersion(16, 5)) return 6;
+        if (getMinorVersion(16, 2)) return 5;
+        if (getMinorVersion(14, 4)) return 4;
+        if (getMinorVersion(13, 2)) return 3;
+        if (getMinorVersion(10, 2)) return 2;
+        if (getMinorVersion(8, 9)) return 1;
+        return 97;
+    }
+
     public static boolean getYearVersion(int year, int majorVersion, int minorVersion) {
         return CustomArcheology.yearVersion > year || (CustomArcheology.yearVersion == year && CustomArcheology.majorVersion >= majorVersion && CustomArcheology.minorVersion >= minorVersion);
     }

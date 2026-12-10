@@ -12,8 +12,8 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Legacy barrier block with a packet-only model. */
 public final class FakeTileBlock extends ArcheologyInstance {
+
     private int displayedStage = -1;
 
     public FakeTileBlock(String name, Location location, ItemStack reward, Long respawnAt) {

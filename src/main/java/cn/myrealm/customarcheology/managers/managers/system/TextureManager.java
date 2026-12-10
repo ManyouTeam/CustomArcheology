@@ -10,9 +10,12 @@ import cn.myrealm.customarcheology.utils.CommonUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.*;
@@ -78,6 +81,7 @@ public class TextureManager extends BaseManager {
         });
         Bukkit.getScheduler().runTaskLaterAsynchronously(plugin, ()-> {
             loadTextures();
+            outputPackMetadata();
             outputTextures();
             if (Config.AUTO_COPY_RESOURCEPACK_ENABLED.asBoolean()
                     && CustomArcheology.plugin.getBlockMode() == BlockMode.LEGACY) {
@@ -147,6 +151,39 @@ public class TextureManager extends BaseManager {
                     toolCustommodeldataList.add(custommodeldata);
                 }
             }
+        }
+    }
+
+    private void outputPackMetadata() {
+        File file = new File(CustomArcheology.plugin.getDataFolder(), "pack/pack.mcmeta");
+        try {
+            Files.createDirectories(file.toPath().getParent());
+            JSONObject root = file.isFile()
+                    ? new JSONObject(Files.readString(file.toPath(), StandardCharsets.UTF_8))
+                    : new JSONObject();
+            JSONObject pack = root.optJSONObject("pack");
+            if (pack == null) {
+                pack = new JSONObject();
+                root.put("pack", pack);
+            }
+            if (!pack.has("description")) {
+                pack.put("description", "§6CustomArcheology §7§nby:ManyouTeam");
+            }
+            int packFormat = CommonUtil.getPackFormat();
+            pack.remove("pack_format");
+            pack.remove("supported_formats");
+            pack.remove("min_format");
+            pack.remove("max_format");
+            if (packFormat >= 69) {
+                pack.put("min_format", packFormat);
+                pack.put("max_format", packFormat);
+            } else {
+                pack.put("pack_format", packFormat);
+            }
+            Files.writeString(file.toPath(), root.toString(2), StandardCharsets.UTF_8);
+        } catch (IOException | JSONException e) {
+            e.printStackTrace();
+            Bukkit.getConsoleSender().sendMessage(Messages.ERROR_FAILED_TO_CREATE_TEXTURE_PACK.getMessageWithPrefix());
         }
     }
 

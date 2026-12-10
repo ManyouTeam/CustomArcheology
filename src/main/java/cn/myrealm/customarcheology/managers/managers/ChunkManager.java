@@ -12,11 +12,20 @@ import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.io.File;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -94,6 +103,10 @@ public class ChunkManager extends BaseManager {
     }
 
     public boolean removeManagedBlock(Location location) {
+        return removeManagedBlock(location, null, null);
+    }
+
+    public boolean removeManagedBlock(Location location, String expectedInstance, BlockData restore) {
         location = location.getBlock().getLocation();
         World world = location.getWorld();
         if (world == null) {
@@ -111,7 +124,9 @@ public class ChunkManager extends BaseManager {
             loadChunk(chunk, false);
         }
         PersistentDataChunk dataChunk = loadedChunks.get(chunk);
-        if (!dataChunk.isManagedBlock(location)) {
+        ArcheologyInstance instance = dataChunk.getInstanceAt(location);
+        if (!dataChunk.isManagedBlock(location)
+                || expectedInstance != null && (instance == null || !expectedInstance.equals(instance.getBlockName()))) {
             if (!trackedBefore) {
                 if (alreadyLoaded) {
                     forgetChunk(chunk);
@@ -121,7 +136,11 @@ public class ChunkManager extends BaseManager {
             }
             return false;
         }
+        boolean restoreBlock = restore != null && instance != null && instance.isActive();
         dataChunk.removeBlock(location);
+        if (restoreBlock) {
+            location.getBlock().setBlockData(restore, false);
+        }
         if (!alreadyLoaded && !trackedBefore) {
             releaseChunk(chunk);
         }
